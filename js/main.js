@@ -13,8 +13,12 @@ const sound = new Sound();
 const input = new Input(action);
 
 // ---- settings ----
-const settings = { mode: 'angle', gyro: 'off', throttle: 'hover', tilt: 20, rate: 550, noise: 50, sound: 'on' };
-try { Object.assign(settings, JSON.parse(localStorage.getItem('warkot') || '{}')); } catch { /* storage unavailable */ }
+const settings = { mode: 'angle', gyro: 'off', throttle: 'hover', tilt: 20, rate: 400, weight: 'medium', noise: 50, sound: 'on' };
+try {
+  const saved = JSON.parse(localStorage.getItem('warkot') || '{}');
+  if (!saved.weight) delete saved.rate; // saved before the heavier handling: take the new default
+  Object.assign(settings, saved);
+} catch { /* storage unavailable */ }
 
 function save() {
   try { localStorage.setItem('warkot', JSON.stringify(settings)); } catch { /* storage unavailable */ }
@@ -153,7 +157,7 @@ function tick(dt, now) {
     if (stateTime > 1.8) restart();
   } else if (state === 'result') u.lost.value = 0.8;
 
-  sound.motor(state === 'flying' && drone.armed, drone.throttle);
+  sound.motor(state === 'flying' && drone.armed, drone.motor);
 
   // camera
   const cam = video.camera;

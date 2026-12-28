@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.min.js';
 const DEAD = 0.07;
 const dz = (x) => (Math.abs(x) < DEAD ? 0 : (x - Math.sign(x) * DEAD) / (1 - DEAD));
 const clamp = (x, a = -1, b = 1) => Math.min(b, Math.max(a, x));
-const TRAVEL = 60;
+const TRAVEL = 80;
 
 export class Input {
   constructor(onAction) {
@@ -160,7 +160,7 @@ export class Input {
       const g = this.gyro, r = this.gyroRef;
       const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
       if (gyroMode === 'tilt') {
-        const full = THREE.MathUtils.degToRad(30);
+        const full = THREE.MathUtils.degToRad(40);
         out.pitch = dz(clamp(wrap(g.pitch - r.pitch) / full));
         out.roll = dz(clamp(wrap(g.roll - r.roll) / full));
       } else {

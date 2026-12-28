@@ -14,9 +14,9 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:ui-
 #touch{position:fixed;inset:0}
 .zone{position:absolute;top:22%;bottom:0;width:50%;touch-action:none}
 #zone-l{left:0}#zone-r{right:0}
-.stick{position:absolute;width:130px;height:130px;margin:-65px 0 0 -65px;border:2px solid #fff8;background:#0003;top:62%;pointer-events:none}
+.stick{position:absolute;width:170px;height:170px;margin:-85px 0 0 -85px;border:2px solid #fff8;background:#0003;top:55%;pointer-events:none}
 #stick-l{left:45%}#stick-r{left:55%}
-.stick i{position:absolute;width:40px;height:40px;left:43px;top:43px;background:#fffc}
+.stick i{position:absolute;width:40px;height:40px;left:63px;top:63px;background:#fffc}
 .buttons{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
 button,select{font:inherit;color:#fff;background:#1a1030;border:2px solid #b9a4ff;padding:8px 10px;cursor:pointer}
 .buttons button{background:#0008;border-color:#fff8;font-size:12px;font-weight:bold}

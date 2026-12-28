@@ -2,7 +2,14 @@ import * as THREE from '../vendor/three.min.js';
 
 const G = 9.81, MAX_THRUST = 4 * G, RADIUS = 0.25, STEP = 1 / 240;
 const HOVER = G / MAX_THRUST;
-const MAX_TILT = THREE.MathUtils.degToRad(45);
+const MAX_TILT = THREE.MathUtils.degToRad(35);
+// spool: seconds for the motors to catch up. tilt / spin: how quickly angle / acro
+// modes respond (higher is snappier). drag: sideways air braking (lower carries further).
+export const WEIGHTS = {
+  light: { spool: 0.07, tilt: 7, spin: 17, drag: 0.1 },
+  medium: { spool: 0.15, tilt: 4.5, spin: 11, drag: 0.065 },
+  heavy: { spool: 0.24, tilt: 3, spin: 7, drag: 0.04 },
+};
 const START = new THREE.Vector3(0, 0.5 + RADIUS, 0);
 
 const v = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler();
@@ -24,6 +31,7 @@ export class Drone {
     this.quat.identity();
     this.heading = 0;
     this.throttle = 0;
+    this.motor = 0; // actual thrust, which trails the throttle
     this.armed = false;
     this.live = false; // throttle stays at idle until the stick is moved after arming
   }
@@ -59,19 +67,21 @@ export class Drone {
   }
 
   step(h, input, settings, world) {
+    const weight = WEIGHTS[settings.weight] || WEIGHTS.medium;
+    this.motor += (this.throttle - this.motor) * (1 - Math.exp(-h / weight.spool));
     if (this.armed && this.live) {
       const max = THREE.MathUtils.degToRad(settings.rate);
-      const yawRate = -expo(input.yaw, 0.4) * max * 0.6;
+      const yawRate = -expo(input.yaw, 0.55) * max * 0.45;
+      const k = 1 - Math.exp(-weight.spin * h);
       if (settings.mode === 'angle') {
-        this.heading += yawRate * h;
-        e.set(-input.pitch * MAX_TILT, this.heading, -input.roll * MAX_TILT, 'YXZ');
-        this.quat.slerp(q.setFromEuler(e), 1 - Math.exp(-9 * h));
-        this.rates.set(0, 0, 0);
+        this.rates.set(0, this.rates.y + (yawRate - this.rates.y) * k, 0);
+        this.heading += this.rates.y * h;
+        e.set(-expo(input.pitch, 0.45) * MAX_TILT, this.heading, -expo(input.roll, 0.45) * MAX_TILT, 'YXZ');
+        this.quat.slerp(q.setFromEuler(e), 1 - Math.exp(-weight.tilt * h));
       } else {
-        const k = 1 - Math.exp(-25 * h);
-        this.rates.x += (-expo(input.pitch, 0.6) * max - this.rates.x) * k;
+        this.rates.x += (-expo(input.pitch, 0.75) * max - this.rates.x) * k;
         this.rates.y += (yawRate - this.rates.y) * k;
-        this.rates.z += (-expo(input.roll, 0.6) * max - this.rates.z) * k;
+        this.rates.z += (-expo(input.roll, 0.75) * max - this.rates.z) * k;
         const len = this.rates.length();
         if (len > 1e-6) this.quat.multiply(q.setFromAxisAngle(v.copy(this.rates).divideScalar(len), len * h)).normalize();
         // remember the heading so switching to angle mode does not spin the drone
@@ -80,10 +90,14 @@ export class Drone {
       }
     }
 
-    const thrust = this.throttle * MAX_THRUST;
+    const thrust = this.motor * MAX_THRUST;
     v.set(0, thrust, 0).applyQuaternion(this.quat);
     v.y -= G;
-    v.addScaledVector(this.vel, -(0.12 + 0.012 * this.vel.length()));
+    const speed = this.vel.length();
+    const side = weight.drag * (1 + 0.1 * speed);
+    v.x -= this.vel.x * side;
+    v.z -= this.vel.z * side;
+    v.y -= this.vel.y * (0.12 + 0.012 * speed);
     this.vel.addScaledVector(v, h);
     this.pos.addScaledVector(this.vel, h);
 
