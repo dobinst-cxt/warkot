@@ -51,7 +51,7 @@ export class Video {
     })));
   }
 
-  resize(w, h) {
+  resize(w, h, fov = 90) {
     this.renderer.setSize(w, h, false);
     const low = 270;
     const lw = Math.round(low * w / h);
@@ -59,7 +59,7 @@ export class Video {
     this.uniforms.res.value.set(lw, low);
     this.camera.aspect = w / h;
     // keep a wide view in portrait without fish-eyeing landscape
-    this.camera.fov = w > h ? 90 : 105;
+    this.camera.fov = w > h ? fov : fov + 15;
     this.camera.updateProjectionMatrix();
   }
 

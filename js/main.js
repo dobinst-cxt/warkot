@@ -13,7 +13,7 @@ const sound = new Sound();
 const input = new Input(action);
 
 // ---- settings ----
-const settings = { mode: 'angle', gyro: 'off', throttle: 'hover', tilt: 20, rate: 400, weight: 'medium', noise: 50, sound: 'on' };
+const settings = { mode: 'angle', gyro: 'off', throttle: 'hover', tilt: 20, fov: 90, rate: 400, weight: 'medium', noise: 50, sound: 'on' };
 try {
   const saved = JSON.parse(localStorage.getItem('warkot') || '{}');
   if (!saved.weight) delete saved.rate; // saved before the heavier handling: take the new default
@@ -26,6 +26,7 @@ function save() {
 function syncSettings() {
   for (const key of Object.keys(settings)) if ($('s-' + key)) $('s-' + key).value = settings[key];
   $('v-tilt').value = settings.tilt + '°';
+  $('v-fov').value = settings.fov + '°';
   $('v-rate').value = settings.rate + '°/s';
   $('v-noise').value = settings.noise + '%';
   $('b-recenter').classList.toggle('hidden', settings.gyro === 'off');
@@ -36,6 +37,7 @@ for (const key of Object.keys(settings)) {
     const value = ev.target.value;
     settings[key] = typeof settings[key] === 'number' ? Number(value) : value;
     syncSettings();
+    resize();
     save();
   });
 }
@@ -114,7 +116,7 @@ const padStatus = () => {
   $('pad-status').textContent = input.pad ? `Controller connected: ${input.pad.id.split('(')[0].trim()}` : 'Controller: press any button to connect';
 };
 
-function resize() { video.resize(innerWidth, innerHeight); }
+function resize() { video.resize(innerWidth, innerHeight, settings.fov); }
 addEventListener('resize', resize);
 screen.orientation?.addEventListener?.('change', () => setTimeout(() => input.recenter(), 400));
 resize();
