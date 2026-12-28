@@ -13,7 +13,7 @@ const sound = new Sound();
 const input = new Input(action);
 
 // ---- settings ----
-const settings = { mode: 'angle', gyro: 'off', throttle: 'hover', tilt: 20, fov: 90, rate: 400, weight: 'medium', noise: 50, sound: 'on' };
+const settings = { drone: 'quad', mode: 'angle', gyro: 'off', throttle: 'hover', tilt: 20, fov: 90, rate: 400, weight: 'medium', noise: 50, sound: 'on' };
 try {
   const saved = JSON.parse(localStorage.getItem('warkot') || '{}');
   if (!saved.weight) delete saved.rate; // saved before the heavier handling: take the new default
@@ -25,6 +25,8 @@ function save() {
 }
 function syncSettings() {
   for (const key of Object.keys(settings)) if ($('s-' + key)) $('s-' + key).value = settings[key];
+  $('b-dive').classList.toggle('hidden', settings.drone === 'dart');
+  document.querySelector('[data-act=mode]').classList.toggle('hidden', settings.drone === 'dart');
   $('v-tilt').value = settings.tilt + '°';
   $('v-fov').value = settings.fov + '°';
   $('v-rate').value = settings.rate + '°/s';
@@ -45,7 +47,7 @@ syncSettings();
 
 // ---- game state ----
 let state = 'menu'; // menu | flying | crashed | struck | result
-let flightTime = 0, stateTime = 0, message = '', messageTime = 0;
+let camTilt = 0, flightTime = 0, stateTime = 0, message = '', messageTime = 0;
 
 function show() {
   $('menu').classList.toggle('hidden', state !== 'menu');
@@ -65,6 +67,7 @@ function restart() {
   drone.reset();
   input.resetThrottle();
   input.recenter();
+  camTilt = settings.drone === 'dart' ? 0 : settings.tilt;
   flightTime = 0;
   message = '';
   setState('flying');
@@ -100,6 +103,7 @@ function action(name) {
     drone.arm(!drone.armed);
     if (drone.armed) say('ARMED - MOVE THROTTLE', 2.5);
   } else if (name === 'mode') {
+    if (settings.drone === 'dart') return;
     settings.mode = settings.mode === 'angle' ? 'acro' : 'angle';
     syncSettings();
     save();
@@ -170,9 +174,12 @@ function tick(dt, now) {
     u.interference.value = 0.05;
   } else {
     cam.position.copy(drone.pos);
+    // the Dart and a dive look exactly where they are going
+    const wanted = settings.drone === 'dart' || drone.diving ? 0 : settings.tilt;
+    camTilt += (wanted - camTilt) * (1 - Math.exp(-8 * dt));
     cam.quaternion.copy(drone.quat)
       .multiply(camOffset.setFromEuler(look.set(controls.lookPitch, controls.lookYaw, 0, 'YXZ')))
-      .multiply(camOffset.setFromAxisAngle(X, THREE.MathUtils.degToRad(settings.tilt)));
+      .multiply(camOffset.setFromAxisAngle(X, THREE.MathUtils.degToRad(camTilt)));
     // signal gets rough near the ground far from the pad, and at altitude
     const far = Math.max(0, drone.pos.length() - 90) / 250;
     u.interference.value = Math.min(1, far * (drone.pos.y < 3 ? 2 : 1));
@@ -180,7 +187,7 @@ function tick(dt, now) {
   world.update(now, cam.position);
   video.render(world.scene, now);
 
-  $('o-mode').textContent = settings.mode.toUpperCase();
+  $('o-mode').textContent = settings.drone === 'dart' ? 'DART' : drone.diving ? 'DIVE' : settings.mode.toUpperCase();
   $('o-arm').textContent = drone.armed ? 'ARMED' : 'DISARMED';
   $('o-time').textContent = fmt(flightTime);
   $('o-lq').textContent = state === 'flying' ? Math.round(99 - u.interference.value * 70) : 0;

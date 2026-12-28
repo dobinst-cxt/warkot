@@ -10,6 +10,11 @@ https://dobinst-cxt.github.io/warkot/
 To run it locally: `python3 -m http.server` in this folder, then open http://localhost:8000.
 Opening `index.html` directly from disk will not work.
 
+## Drones
+
+- **Quad:** realistic. Hold dive to drop nose-first. If the television is below and ahead, the dive locks onto it; moving a stick takes over. Let go to level out.
+- **Dart:** flies wherever you point it. Right stick aims, left stick sets speed.
+
 ## Controls
 
 | Action | PS5 | Phone | Keyboard |
@@ -18,6 +23,7 @@ Opening `index.html` directly from disk will not work.
 | Pitch / roll | Right stick | Right half, or gyro tilt | Arrows |
 | Arm | R1 | ARM | Space |
 | Angle / acro | L1 | MODE | M |
+| Dive (quad) | hold R2 | DIVE (toggle) | hold Shift |
 | Reset | △ | RESET | R |
 | Recenter gyro | □ | CENTER | |
 | Menu | Options | MENU | Esc |

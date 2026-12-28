@@ -19,6 +19,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:ui-
 .stick i{position:absolute;width:40px;height:40px;left:63px;top:63px;background:#fffc}
 .buttons{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
 button,select{font:inherit;color:#fff;background:#1a1030;border:2px solid #b9a4ff;padding:8px 10px;cursor:pointer}
+.buttons button.on{background:#d8486b}
 .buttons button{background:#0008;border-color:#fff8;font-size:12px;font-weight:bold}
 .panel{position:fixed;inset:0;overflow:auto;touch-action:pan-y;background:#0b0618dd;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px}
 .panel>:first-child{margin-top:auto}.panel>:last-child{margin-bottom:auto}

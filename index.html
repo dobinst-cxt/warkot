@@ -26,6 +26,7 @@
   <div class="buttons">
     <button data-act="arm">ARM</button>
     <button data-act="mode">MODE</button>
+    <button data-act="dive" id="b-dive">DIVE</button>
     <button data-act="reset">RESET</button>
     <button data-act="recenter" id="b-recenter">CENTER</button>
     <button data-act="menu">MENU</button>
@@ -36,6 +37,8 @@
   <h1>WARKOT</h1>
   <p class="sub">find the old television. fly into it. <b>beta</b></p>
   <div class="options">
+    <label>Drone
+      <select id="s-drone"><option value="quad">Quad (realistic)</option><option value="dart">Dart (flies where you aim)</option></select></label>
     <label>Flight mode
       <select id="s-mode"><option value="angle">Angle (self-level)</option><option value="acro">Acro</option></select></label>
     <label>Gyroscope (phone)
@@ -44,8 +47,8 @@
       <select id="s-weight"><option value="light">Light</option><option value="medium">Medium</option><option value="heavy">Heavy</option></select></label>
     <label>Throttle stick middle
       <select id="s-throttle"><option value="hover">Hovers (easier)</option><option value="zero">Is zero</option></select></label>
-    <label>Camera uptilt <output id="v-tilt"></output>
-      <input type="range" id="s-tilt" min="0" max="45" step="5"></label>
+    <label>Quad camera tilt <output id="v-tilt"></output>
+      <input type="range" id="s-tilt" min="-30" max="45" step="5"></label>
     <label>Field of view <output id="v-fov"></output>
       <input type="range" id="s-fov" min="60" max="120" step="5"></label>
     <label>Acro rate <output id="v-rate"></output>
@@ -59,9 +62,10 @@
   <button id="start" class="big">FLY</button>
   <details>
     <summary>Controls</summary>
-    <p><b>PS5 (Mode 2):</b> left stick throttle / yaw, right stick pitch / roll. R1 arm, L1 mode, △ reset, □ recenter gyro, Options menu.</p>
-    <p><b>Phone:</b> drag on the left half for throttle / yaw, right half for pitch / roll. Hold the phone sideways.</p>
-    <p><b>Keyboard:</b> W/S throttle, A/D yaw, arrows pitch / roll, Space arm, M mode, R reset, Esc menu.</p>
+    <p><b>Dart:</b> the right stick aims, the left stick up / down sets speed. It lifts off by itself.</p>
+    <p><b>PS5 (Mode 2):</b> left stick throttle / yaw, right stick pitch / roll. R1 arm, hold R2 to dive (quad), L1 mode, △ reset, □ recenter gyro, Options menu.</p>
+    <p><b>Phone:</b> drag on the left half for throttle / yaw, right half for pitch / roll. DIVE switches diving on and off. Hold the phone sideways.</p>
+    <p><b>Keyboard:</b> W/S throttle, A/D yaw, arrows pitch / roll, Space arm, hold Shift to dive, M mode, R reset, Esc menu.</p>
   </details>
 </div>
 

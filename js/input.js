@@ -12,6 +12,7 @@ export class Input {
     this.keyThrottle = 0;
     this.prevButtons = [];
     this.touchThrottle = 0;
+    this.touchDive = false;
     this.left = { x: 0 };
     this.right = { x: 0, y: 0 };
     this.source = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys';
@@ -28,7 +29,7 @@ export class Input {
     addEventListener('keydown', (ev) => {
       if (/INPUT|SELECT|BUTTON/.test(ev.target.tagName) && ev.code !== 'Escape') return;
       if (actions[ev.code] && !ev.repeat) this.onAction(actions[ev.code]);
-      if (/^(Arrow|Space|Key[WASD])/.test(ev.code)) { ev.preventDefault(); this.source = 'keys'; }
+      if (/^(Arrow|Space|Shift|Key[WASDF])/.test(ev.code)) { ev.preventDefault(); this.source = 'keys'; }
       this.keys.add(ev.code);
     });
     addEventListener('keyup', (ev) => this.keys.delete(ev.code));
@@ -77,14 +78,24 @@ export class Input {
       rest();
     }
     for (const b of document.querySelectorAll('[data-act]')) {
-      b.addEventListener('pointerdown', (ev) => { ev.preventDefault(); this.source = 'touch'; this.onAction(b.dataset.act); });
+      b.addEventListener('pointerdown', (ev) => { ev.preventDefault(); this.source = 'touch';
+        if (b.dataset.act === 'dive') this.setTouchDive(!this.touchDive);
+        else this.onAction(b.dataset.act);
+      });
     }
   }
 
   resetThrottle() {
     this.touchThrottle = 0;
     this.keyThrottle = 0;
+    this.setTouchDive(false);
     this.rests.forEach((r) => r());
+  }
+
+  // on touch, DIVE is a toggle so both thumbs stay on the sticks
+  setTouchDive(on) {
+    this.touchDive = on;
+    document.getElementById('b-dive').classList.toggle('on', on);
   }
 
   // Must be called from a tap: iOS only grants motion access that way.
@@ -134,7 +145,7 @@ export class Input {
   }
 
   read(dt, gyroMode) {
-    const out = { throttle: 0, throttle01: null, yaw: 0, pitch: 0, roll: 0, lookYaw: 0, lookPitch: 0 };
+    const out = { throttle: 0, throttle01: null, yaw: 0, pitch: 0, roll: 0, lookYaw: 0, lookPitch: 0, dive: false };
     const k = (c) => (this.keys.has(c) ? 1 : 0);
     if (this.source === 'pad' && this.pad) {
       const a = this.pad.axes;
@@ -142,17 +153,20 @@ export class Input {
       out.throttle = dz(-(a[1] || 0));
       out.roll = dz(a[2] || 0);
       out.pitch = dz(-(a[3] || 0));
+      out.dive = (this.pad.buttons[7]?.value ?? 0) > 0.4 || !!this.pad.buttons[7]?.pressed;
     } else if (this.source === 'touch') {
       out.throttle01 = this.touchThrottle;
       out.yaw = dz(this.left.x);
       out.roll = dz(this.right.x);
       out.pitch = dz(this.right.y);
+      out.dive = this.touchDive;
     } else {
       this.keyThrottle = clamp(this.keyThrottle + (k('KeyW') - k('KeyS')) * dt * 0.7, 0, 1);
       out.throttle01 = this.keyThrottle;
       out.yaw = k('KeyD') - k('KeyA');
       out.roll = k('ArrowRight') - k('ArrowLeft');
       out.pitch = k('ArrowUp') - k('ArrowDown');
+      out.dive = !!(k('ShiftLeft') || k('ShiftRight') || k('KeyF'));
     }
 
     if (gyroMode !== 'off' && this.gyro) {
