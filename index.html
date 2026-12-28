@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Warkot</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="osd" class="hidden">
+  <div class="tl"><span id="o-mode">ANGLE</span><br><span id="o-arm">DISARMED</span></div>
+  <div class="tr"><span id="o-time">00:00.0</span><br>LQ <span id="o-lq">99</span></div>
+  <div class="bl">THR <span id="o-thr">0</span>%</div>
+  <div class="br"><span id="o-spd">0</span> KM/H<br>ALT <span id="o-alt">0</span> M</div>
+  <div class="cross">-&nbsp;+&nbsp;-</div>
+  <div id="o-msg"></div>
+</div>
+
+<div id="touch" class="hidden">
+  <div class="zone" id="zone-l"><div class="stick" id="stick-l"><i></i></div></div>
+  <div class="zone" id="zone-r"><div class="stick" id="stick-r"><i></i></div></div>
+  <div class="buttons">
+    <button data-act="arm">ARM</button>
+    <button data-act="mode">MODE</button>
+    <button data-act="reset">RESET</button>
+    <button data-act="recenter" id="b-recenter">CENTER</button>
+    <button data-act="menu">MENU</button>
+  </div>
+</div>
+
+<div id="menu" class="panel">
+  <h1>WARKOT</h1>
+  <p class="sub">find the old television. fly into it. <b>beta</b></p>
+  <div class="options">
+    <label>Flight mode
+      <select id="s-mode"><option value="angle">Angle (self-level)</option><option value="acro">Acro</option></select></label>
+    <label>Gyroscope (phone)
+      <select id="s-gyro"><option value="off">Off</option><option value="tilt">Tilt = right stick</option><option value="look">Head-look</option></select></label>
+    <label>Throttle stick middle
+      <select id="s-throttle"><option value="hover">Hovers (easier)</option><option value="zero">Is zero</option></select></label>
+    <label>Camera uptilt <output id="v-tilt"></output>
+      <input type="range" id="s-tilt" min="0" max="45" step="5"></label>
+    <label>Acro rate <output id="v-rate"></output>
+      <input type="range" id="s-rate" min="250" max="900" step="50"></label>
+    <label>Video noise <output id="v-noise"></output>
+      <input type="range" id="s-noise" min="0" max="100" step="10"></label>
+    <label>Sound
+      <select id="s-sound"><option value="on">On</option><option value="off">Off</option></select></label>
+  </div>
+  <p id="pad-status">Controller: press any button to connect</p>
+  <button id="start" class="big">FLY</button>
+  <details>
+    <summary>Controls</summary>
+    <p><b>PS5 (Mode 2):</b> left stick throttle / yaw, right stick pitch / roll. R1 arm, L1 mode, △ reset, □ recenter gyro, Options menu.</p>
+    <p><b>Phone:</b> drag on the left half for throttle / yaw, right half for pitch / roll. Hold the phone sideways.</p>
+    <p><b>Keyboard:</b> W/S throttle, A/D yaw, arrows pitch / roll, Space arm, M mode, R reset, Esc menu.</p>
+  </details>
+</div>
+
+<div id="result" class="panel hidden">
+  <h1>TARGET HIT</h1>
+  <p>Signal lost after <span id="r-time"></span></p>
+  <button id="again" class="big">FLY AGAIN</button>
+  <button id="tomenu">MENU</button>
+</div>
+
+<div id="rotate">Turn your phone sideways</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
